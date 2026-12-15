@@ -1,0 +1,62 @@
+
+# MAXFIY SOZLAMALAR VA API KALITLARI
+.env
+.env.*
+.env*
+!.env.example
+!.env.example.*
+
+# PYTHON
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# MA'LUMOTLAR BAZALARI
+*.db
+*.sqlite
+*.sqlite3
+
+# BACKUP FAYLLAR
+BACKUP_*/
+**/BACKUP_*/
+*.backup
+*.backup.*
+*.backup_*
+*.bak
+*.bak.*
+*_backup_*.py
+
+# FOYDALANUVCHI YUKLAGAN FAYLLAR
+uploads/
+**/uploads/
+
+# VAQTINCHALIK FAYLLAR VA LOGlar
+*.log
+*.tmp
+
+# TEST NATIJALARI
+ai_test_result.json
+test_10_questions_result.json
+
+# SHAXSIY TEST HUJJATI
+ATT yakuniy uchun savollar banki.docx
+
+# Qo'shimcha maxfiy fayllar
+*.env
+*.env.*
+
+# VS Code shaxsiy sozlamalari
+.vscode/
+
+# SQLite qo'shimcha fayllari
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Yordamchi hisobotlar
+approval_files_review.txt
+owner_stage_review.txt

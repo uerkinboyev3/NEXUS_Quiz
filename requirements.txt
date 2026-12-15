@@ -1,0 +1,11 @@
+aiogram>=3.34,<4
+python-dotenv
+google-genai
+python-docx
+pypdf
+openpyxl
+Pillow
+fastapi
+uvicorn
+sqlalchemy
+aiosqlite
