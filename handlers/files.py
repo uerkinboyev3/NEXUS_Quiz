@@ -8,9 +8,7 @@ SUPPORTED_EXTENSIONS = {
     ".png",
     ".webp",
     ".docx",
-    ".doc",
     ".xlsx",
-    ".xls",
     ".txt",
 }
 
@@ -30,9 +28,7 @@ def get_file_type(filename: str) -> str:
         ".png": "Rasm",
         ".webp": "Rasm",
         ".docx": "Word",
-        ".doc": "Word",
         ".xlsx": "Excel",
-        ".xls": "Excel",
         ".txt": "Matn",
     }
 

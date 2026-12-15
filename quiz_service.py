@@ -1,9 +1,9 @@
 
-from handlers.reader import read_docx
+from handlers.reader import read_file
 from ai_engine import generate_quiz
 
 
-def generate_from_docx(file_path: str, mode: str, count: int):
+def generate_from_document(file_path: str, mode: str, count: int):
     """
     Word hujjatini o'qiydi va AI yordamida test yaratadi.
     """
@@ -14,14 +14,7 @@ def generate_from_docx(file_path: str, mode: str, count: int):
     if not 1 <= count <= 500:
         raise ValueError("Savollar soni 1 dan 500 gacha bo'lishi kerak.")
 
-    # Word hujjatidan matnni olish
-    source_text = read_docx(file_path)
-
-    if not source_text.strip():
-        raise ValueError("Hujjat ichidan matn topilmadi.")
-
-    # Juda katta hujjatni vaqtincha cheklash
-    source_text = source_text[:30000]
+    source_text = read_file(file_path)
 
     # Gemini orqali savollar yaratish
     questions = generate_quiz(
@@ -69,3 +62,8 @@ def generate_from_docx(file_path: str, mode: str, count: int):
         )
 
     return questions
+
+
+def generate_from_docx(file_path: str, mode: str, count: int):
+    """Backward-compatible name for the unified document workflow."""
+    return generate_from_document(file_path, mode, count)

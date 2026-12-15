@@ -15,7 +15,11 @@ from aiogram.types import (
 
 from config import BOT_TOKEN
 from handlers.files import is_supported_file, get_file_type
-from handlers.reader import read_docx
+from handlers.reader import (
+    DocumentReadError,
+    MAX_FILE_SIZE_BYTES,
+    read_file,
+)
 from ai_engine import generate_quiz
 from app.handlers.owner_panel import router as owner_router
 from app.core.settings import OWNER_TELEGRAM_ID
@@ -130,6 +134,12 @@ async def save_telegram_file(message: Message):
         )
         return None
 
+    if document.file_size and document.file_size > MAX_FILE_SIZE_BYTES:
+        await message.answer(
+            "Fayl hajmi 20 MB dan oshmasligi kerak."
+        )
+        return None
+
     safe_name = (
         f"{message.from_user.id}_"
         f"{document.file_unique_id}_{filename}"
@@ -174,17 +184,21 @@ async def generate_for_user(message: Message, user_id: int):
             source_text = data["text"]
         else:
             file_path = Path(data["path"])
+            source_text = await asyncio.to_thread(read_file, str(file_path))
+            if file_path.exists():
+                file_path.unlink()
+    except DocumentReadError as exc:
+        await message.answer(f"❌ {exc}")
+        return
+    except Exception:
+        logging.exception("Faylni o'qishda kutilmagan xato.")
+        await message.answer(
+            "❌ Faylni o'qib bo'lmadi. "
+            "Fayl buzilgan yoki qo'llab-quvvatlanmaydi."
+        )
+        return
 
-            if file_path.suffix.lower() != ".docx":
-                await message.answer(
-                    "Hozircha AI orqali test yaratish uchun "
-                    "DOCX yoki oddiy matn kerak."
-                )
-                return
-
-            source_text = await asyncio.to_thread(
-                read_docx, str(file_path)
-            )
+    try:
 
         questions = await asyncio.to_thread(
             generate_quiz,
@@ -417,8 +431,24 @@ async def document_handler(message: Message):
 
     filename = file_path.name.split("_", 2)[-1]
 
+    try:
+        source_text = await asyncio.to_thread(read_file, str(file_path))
+    except DocumentReadError as exc:
+        await message.answer(f"❌ {exc}")
+        return
+    except Exception:
+        logging.exception("Hujjatni o'qishda kutilmagan xato.")
+        await message.answer(
+            "❌ Faylni o'qib bo'lmadi. "
+            "Fayl buzilgan yoki qo'llab-quvvatlanmaydi."
+        )
+        return
+    finally:
+        if file_path.exists():
+            file_path.unlink()
+
     user_files[message.from_user.id] = {
-        "path": str(file_path),
+        "text": source_text,
         "filename": filename,
         "type": get_file_type(filename),
     }
@@ -447,16 +477,13 @@ async def photo_handler(message: Message):
         destination=file_path
     )
 
-    user_files[message.from_user.id] = {
-        "path": str(file_path),
-        "filename": file_path.name,
-        "type": "Rasm",
-    }
+    if file_path.exists():
+        file_path.unlink()
 
     await message.answer(
-        "🖼 Rasm saqlandi!\n"
-        "Rasmni AI orqali o'qish hali ulanmagan.\n\n"
-        "Hozircha DOCX yoki matn yuboring."
+        "🖼 Rasm yuborildi.\n"
+        "Rasmdan matn o'qish (OCR) hozircha ulanmagan.\n\n"
+        "PDF, DOCX, TXT yoki XLSX yuboring."
     )
 
 
