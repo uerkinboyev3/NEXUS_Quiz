@@ -1,0 +1,24 @@
+﻿[Unit]
+Description=NEXUS Quiz Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nexus
+Group=nexus
+WorkingDirectory=/opt/nexus-quiz
+EnvironmentFile=/opt/nexus-quiz/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/nexus-quiz/.venv/bin/python -u /opt/nexus-quiz/bot.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGINT
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/nexus-quiz
+
+[Install]
+WantedBy=multi-user.target

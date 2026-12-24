@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 SUPPORTED_EXTENSIONS = {

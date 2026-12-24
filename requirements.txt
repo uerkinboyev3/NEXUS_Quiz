@@ -4,8 +4,7 @@ google-genai
 python-docx
 pypdf
 openpyxl
-Pillow
-fastapi
-uvicorn
 sqlalchemy
 aiosqlite
+httpx
+tzdata

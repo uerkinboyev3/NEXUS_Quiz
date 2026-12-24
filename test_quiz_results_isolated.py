@@ -64,7 +64,14 @@ async def main():
             assert result["score_percent"] == 50.0
             print("TEST 2: Ball va foiz hisobi: OK")
 
-            # TEST 3: Takroriy finish natijani o'zgartirmaydi
+            # TEST 3: Noto'g'ri ID boshqa testni yakunlamaydi
+            wrong = await tracking.finish_quiz_attempt(
+                quiz_id + 999, 900000000010
+            )
+            assert wrong is None
+            print("TEST 3: Noto'g'ri Test ID himoyasi: OK")
+
+            # TEST 4: Takroriy finish natijani o'zgartirmaydi
             again = await tracking.finish_quiz_attempt(
                 quiz_id, 900000000010
             )

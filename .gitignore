@@ -60,3 +60,11 @@ ATT yakuniy uchun savollar banki.docx
 # Yordamchi hisobotlar
 approval_files_review.txt
 owner_stage_review.txt
+
+# ENV example shablonini GitHub uchun ruxsat qilish
+!.env.example
+
+# QO'SHIMCHA BACKUP VA OLDINGI VERSIYALAR
+*.before*
+*.bak_*
+*.db.*

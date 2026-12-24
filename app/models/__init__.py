@@ -11,3 +11,13 @@ from app.models.quiz_tracking import (
     QuizAttempt,
     QuizAnswer,
 )
+
+from app.models.subscription import (
+    SubscriptionPlan,
+    SubscriptionPlanVariant,
+    UserSubscription,
+    UsageRecord,
+    PaymentTransaction,
+)
+
+from app.models.ai_usage import AIUsageLog

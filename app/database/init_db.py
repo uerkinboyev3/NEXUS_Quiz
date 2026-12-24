@@ -13,6 +13,11 @@ from app.models import (
     QuizQuestion,
     QuizAttempt,
     QuizAnswer,
+    SubscriptionPlan,
+    SubscriptionPlanVariant,
+    UserSubscription,
+    UsageRecord,
+    PaymentTransaction,
 )
 
 

@@ -42,6 +42,10 @@ class QuizSession(Base):
         Integer, default=0, nullable=False
     )
 
+    telegram_sent_count: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0", nullable=False
+    )
+
     status: Mapped[str] = mapped_column(
         String(20), default="OPEN", nullable=False
     )

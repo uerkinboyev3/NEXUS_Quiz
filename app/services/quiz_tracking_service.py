@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timezone
 
-from sqlalchemy import select, func
+from sqlalchemy import select, func, update
 
 from app.database.database import AsyncSessionLocal
 from app.models.quiz_tracking import (
@@ -51,6 +51,23 @@ async def create_quiz_session(
         await session.commit()
 
         return quiz_id
+
+
+async def record_telegram_sent_count(quiz_session_id: int) -> bool:
+    """Telegramga yuborilgan bitta pollni bazada hisobga oladi."""
+    async with AsyncSessionLocal() as session:
+        result = await session.execute(
+            update(QuizSession)
+            .where(
+                QuizSession.id == quiz_session_id,
+                QuizSession.status == "OPEN",
+            )
+            .values(
+                telegram_sent_count=QuizSession.telegram_sent_count + 1
+            )
+        )
+        await session.commit()
+        return result.rowcount == 1
 
 
 async def add_quiz_question(
@@ -115,7 +132,7 @@ async def record_poll_answer(
             )
         )
 
-        if quiz is None:
+        if quiz is None or quiz.status not in ("OPEN", "READY"):
             return False
 
         attempt = await session.scalar(
@@ -175,14 +192,77 @@ async def record_poll_answer(
         return quiz.id
 
 
-async def mark_quiz_session_ready(quiz_session_id: int) -> bool:
+async def mark_quiz_session_ready(
+    quiz_session_id: int,
+    expected_questions: int | None = None,
+) -> bool:
     async with AsyncSessionLocal() as session:
         quiz = await session.scalar(
             select(QuizSession).where(QuizSession.id == quiz_session_id)
         )
         if quiz is None:
             return False
+
+        if quiz.status not in ("OPEN", "READY"):
+            return False
+
+        actual_questions = await session.scalar(
+            select(func.count(QuizQuestion.id)).where(
+                QuizQuestion.session_id == quiz_session_id
+            )
+        )
+        actual_questions = int(actual_questions or 0)
+
+        expected = (
+            expected_questions
+            if expected_questions is not None
+            else quiz.total_questions
+        )
+
+        if (
+            not isinstance(expected, int)
+            or isinstance(expected, bool)
+            or expected <= 0
+            or actual_questions != expected
+            or quiz.total_questions != actual_questions
+        ):
+            return False
+
         quiz.status = "READY"
+        await session.commit()
+        return True
+
+
+async def mark_quiz_session_failed(
+    quiz_session_id: int,
+    telegram_sent_count: int = 0,
+) -> bool:
+    async with AsyncSessionLocal() as session:
+        quiz = await session.scalar(
+            select(QuizSession).where(QuizSession.id == quiz_session_id)
+        )
+        if quiz is None or quiz.status == "READY":
+            return False
+
+        stored_questions = await session.scalar(
+            select(func.count(QuizQuestion.id)).where(
+                QuizQuestion.session_id == quiz_session_id
+            )
+        )
+        stored_questions = int(stored_questions or 0)
+
+        quiz.telegram_sent_count = max(
+            int(quiz.telegram_sent_count or 0),
+            int(telegram_sent_count or 0),
+            stored_questions,
+        )
+
+        quiz.status = (
+            "PARTIAL"
+            if quiz.telegram_sent_count > 0
+            else "FAILED"
+        )
+
         await session.commit()
         return True
 
@@ -259,7 +339,7 @@ async def finish_quiz_attempt(
             )
         )
 
-        if quiz is None:
+        if quiz is None or quiz.status not in ("OPEN", "READY"):
             return None
 
         attempt = await session.scalar(
