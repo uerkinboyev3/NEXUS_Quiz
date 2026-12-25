@@ -1,0 +1,69 @@
+﻿name: NEXUS Quiz CI
+
+on:
+  push:
+    branches: [master, feature/subscription-engine, feature/file-processing]
+  pull_request:
+    branches: [master, feature/subscription-engine]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile Python files
+        run: python -m compileall -q .
+
+      - name: Run offline unit tests
+        run: |
+          python -m unittest \
+            test_admin_coowner_isolated \
+            test_ai_duplicate_detection \
+            test_ai_engine_retry \
+            test_ai_error_classification \
+            test_ai_fallback_offline \
+            test_ai_generation_regression \
+            test_ai_review_retry \
+            test_ai_shared_model_state \
+            test_approval_security_isolated \
+            test_auto_finish_ready \
+            test_bot_lifecycle \
+            test_bot_subscription_integration \
+            test_document_reader \
+            test_entitlement_service \
+            test_generation_guard \
+            test_imports \
+            test_owner_subscription \
+            test_owner_subscription_isolated \
+            test_paid_custom_count \
+            test_phase1_user_state \
+            test_quiz_delivery_recovery \
+            test_quiz_results_isolated \
+            test_registration_isolated \
+            test_security_isolated \
+            test_semantic_duplicates \
+            test_startup_offline \
+            test_subscription_concurrency \
+            test_subscription_fingerprint \
+            test_subscription_lifecycle \
+            test_subscription_models \
+            test_subscription_partial_usage \
+            test_subscription_periods \
+            test_subscription_recovery \
+            test_subscription_seed_safety \
+            test_subscription_service \
+            test_user_subscription \
+            -v
