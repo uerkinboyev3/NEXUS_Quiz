@@ -1,4 +1,4 @@
-﻿name: NEXUS Quiz CI
+name: NEXUS Quiz CI
 
 on:
   push:
@@ -28,6 +28,10 @@ jobs:
         run: python -m compileall -q .
 
       - name: Run offline unit tests
+        env:
+          BOT_TOKEN: "123456789:CI_TEST_TOKEN_NOT_REAL"
+          GEMINI_API_KEY: "CI_TEST_KEY_NOT_REAL"
+          OWNER_TELEGRAM_ID: "123456789"
         run: |
           python -m unittest \
             test_admin_coowner_isolated \
