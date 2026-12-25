@@ -11,8 +11,9 @@ class BotLifecycleTest(unittest.IsolatedAsyncioTestCase):
             patch.object(bot, "init_db", new_callable=AsyncMock) as init,
             patch.object(bot, "seed_database", new_callable=AsyncMock) as seed,
             patch.object(bot, "seed_subscription_plans", new_callable=AsyncMock) as plans,
+            patch.object(bot, "recover_reserved_usage_records", new_callable=AsyncMock, return_value=0) as recover_reserved,
+            patch.object(bot, "recover_stale_open_usage_records", new_callable=AsyncMock, return_value=0) as recover_stale,
             patch.object(bot.dp, "start_polling", new_callable=AsyncMock) as polling,
-            patch.object(bot.bot, "set_my_commands", new_callable=AsyncMock) as commands,
             patch.object(bot.bot, "set_my_commands", new_callable=AsyncMock) as commands,
             patch.object(bot.bot.session, "close", new_callable=AsyncMock) as close,
             patch.object(type(bot.database_module.engine), "dispose", new_callable=AsyncMock) as dispose,
@@ -42,21 +43,29 @@ class BotLifecycleTest(unittest.IsolatedAsyncioTestCase):
                 seed.assert_not_awaited()
                 plans.assert_not_awaited()
                 polling.assert_not_awaited()
+                recover_reserved.assert_not_awaited()
+                recover_stale.assert_not_awaited()
 
             elif failure == "seed":
                 init.assert_awaited_once()
                 plans.assert_not_awaited()
                 polling.assert_not_awaited()
+                recover_reserved.assert_not_awaited()
+                recover_stale.assert_not_awaited()
 
             elif failure == "plans":
                 init.assert_awaited_once()
                 seed.assert_awaited_once()
                 polling.assert_not_awaited()
+                recover_reserved.assert_not_awaited()
+                recover_stale.assert_not_awaited()
 
             elif failure == "polling":
                 init.assert_awaited_once()
                 seed.assert_awaited_once()
                 plans.assert_awaited_once()
+                recover_reserved.assert_awaited_once()
+                recover_stale.assert_awaited_once_with(stale_after_minutes=10)
 
             elif failure is None:
                 init.assert_awaited_once()
@@ -67,7 +76,8 @@ class BotLifecycleTest(unittest.IsolatedAsyncioTestCase):
                     close_bot_session=False,
                 )
                 commands.assert_awaited_once()
-                commands.assert_awaited_once()
+                recover_reserved.assert_awaited_once()
+                recover_stale.assert_awaited_once_with(stale_after_minutes=10)
 
     async def test_successful_lifecycle(self):
         await self.run_main()
